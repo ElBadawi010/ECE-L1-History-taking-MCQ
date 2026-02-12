@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Exam: Patient History Taking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - Modified for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Medical Exam</h3>
+        <p>30 Hard MCQs | Clinical Scenarios</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // AI GENERATED CONTENT BASED ON "L1 History Taking MNU Sem 2.pdf"
+    // ==========================================
+    const quizTitle = "Patient History Taking & Clinical Methods"; 
+
+    const mcqQuestions = [
+        { 
+           question: "You are about to start history taking with a new patient. According to the standard protocol, which of the following is the most appropriate initial action to establish a good doctor-patient relationship?", 
+           options: ["Ask about the Chief Complaint immediately", "Greet the patient by name and make eye contact", "Start writing notes to save time", "Ask the nurse to explain the procedure"], 
+           correct: 1, 
+           explanation: "أول خطوة وأهم خطوة عشان نبني Trust هي إننا نسلم على العيان باسمه (Greet by name) ونعمل Eye contact، وده بيدي انطباع بالثقة والمهنية Professionalism. [Page: 3]" 
+        },
+        { 
+           question: "A 45-year-old male presents with chest pain. While taking the personal history, you ask about his occupation. Why is this specific component crucial in the context of respiratory or malignancy risks?", 
+           options: ["To determine his socioeconomic status only", "To assess if he can afford treatment", "To identify potential occupational hazards like Pneumoconiosis or radiation exposure", "To fill the administrative records"], 
+           correct: 2, 
+           explanation: "شغل العيان (Occupation) مهم جداً مش بس عشان الحالة الاجتماعية، لكن عشان الـ Occupational hazards. مثلاً عمال المناجم (Mine workers) معرضين للـ Pneumoconiosis، واللي بيتعرضوا لإشعاع معرضين للـ Cancer. [Page: 7]" 
+        },
+        { 
+           question: "When recording the 'Chief Complaint' (Presenting Complaint), which of the following practices is considered a major error that could bias the clinical evaluation?", 
+           options: ["Recording the complaint in chronological order", "Using the patient's own words", "Translating the patient's description into medical terms (e.g., Angina)", "Noting the duration of the complaint"], 
+           correct: 2, 
+           explanation: "غلط جداً نترجم كلام العيان لمصطلحات طبية في الـ Chief Complaint. لو العيان قال 'وجع في صدري لما بمشي'، نكتبها زي ما هي، منكتبش 'Angina of effort' عشان ده بيعمل Bias للتشخيص. [Page: 12]" 
+        },
+        { 
+           question: "A patient reports smoking 2 packs of cigarettes per day for the last 10 years. Calculate the 'Pack-Year' index for this patient.", 
+           options: ["10 Pack-Years", "20 Pack-Years", "50 Pack-Years", "100 Pack-Years"], 
+           correct: 1, 
+           explanation: "الحسبة بسيطة: (عدد العلب في اليوم) × (عدد السنين). هو بيدخن علبتين (2 packs) بقاله 10 سنين. يبقى $2 \\times 10 = 20$ Pack-Years. [Page: 10]" 
+        },
+        { 
+           question: "In the context of 'History of Present Illness' (HPI), leading questions should be handled with caution. Which statement best describes their appropriate use?", 
+           options: ["They should be the primary method of questioning", "They should never be used under any circumstance", "They may be used to elicit info, but positive replies have limited diagnostic value", "They are only used for psychiatric patients"], 
+           correct: 2, 
+           explanation: "الأسئلة الإيحائية (Leading questions) ممكن نستخدمها عشان نطلع معلومة، بس خلي بالك، الإجابة بـ 'أه' عليها قيمتها التشخيصية قليلة (Limited diagnostic value) لأن العيان ممكن يجاريك في الكلام. [Page: 15]" 
+        },
+        { 
+           question: "You are analyzing a symptom during the Present History. Which of the following is NOT part of the standard 'General Interrogation' or symptom analysis?", 
+           options: ["Onset of the illness (Acute/Gradual)", "Chronological order of symptoms", "Family history of similar condition", "Progression of symptoms"], 
+           correct: 2, 
+           explanation: "الـ Family history ده بند لوحده خالص (Section منفصل). لكن في الـ Present History بنسأل عن الـ Onset، الـ Course/Progression، والترتيب الزمني للأعراض. [Page: 17]" 
+        },
+        { 
+           question: "Regarding 'Personal History', knowing the patient's residence is medically significant because:", 
+           options: ["It helps in sending billing information", "Certain diseases are endemic to specific localities (e.g., Goiter in mountainous areas)", "It determines the hospital ward allocation", "It is required for the pharmacy"], 
+           correct: 1, 
+           explanation: "مكان السكن (Residence) مهم طبياً لأن فيه أمراض متوطنة (Endemic). زي مثلاً الـ Goiter مشهورة في المناطق الجبلية، والـ Bilharzia في الأرياف. [Page: 7]" 
+        },
+        { 
+           question: "Which of the following conditions is exclusively found in males, highlighting the importance of recording 'Sex' in personal history?", 
+           options: ["Systemic Lupus Erythematosus (SLE)", "Primary Pulmonary Hypertension", "Hemophilia", "Rheumatic Fever"], 
+           correct: 2, 
+           explanation: "تحديد الجنس (Sex) مهم لأن فيه أمراض بتيجي لرجالة بس زي الـ Hemophilia (Exclusively in males)، وأمراض تانية بتيجي للستات أكتر زي الـ SLE. [Page: 6]" 
+        },
+        { 
+           question: "A patient has a Smoking Index of 400. According to the classification provided, this patient falls into which category, and what is the associated risk?", 
+           options: ["Moderate Smoker; Risk of COPD", "Heavy Smoker; High risk of Lung Cancer", "Mild Smoker; Risk of Gum Infection", "Heavy Smoker; Risk of Blindness only"], 
+           correct: 1, 
+           explanation: "لو الـ Smoking Index عدى 300، ده يعتبر Heavy Smoker وبيبقى فيه High Risk لسرطان الرئة (Lung Cancer). هنا الرقم 400 يعني معدي الـ Cut-off بكتير. [Page: 10]" 
+        },
+        { 
+           question: "When taking a 'Family History', which of the following is the correct scope of inquiry?", 
+           options: ["Health status of neighbors and friends", "Only parents' health status", "Information about disorders in direct blood relatives (Parents, Siblings, Children)", "Only hereditary diseases confirmed by genetic testing"], 
+           correct: 2, 
+           explanation: "الـ Family History لازم يغطي الأقارب من الدرجة الأولى (Direct blood relatives) زي الأب والأم والإخوات والأطفال، مش بس الوراثة، لكن كمان الأمراض المشتركة في العيلة. [Page: 22]" 
+        },
+        { 
+           question: "Hypersensitive responses from the immune system to substances entering the body defines which component of history?", 
+           options: ["Family History", "History of Allergies", "Social History", "Past History"], 
+           correct: 1, 
+           explanation: "ده تعريف الحساسية (Allergy): هي رد فعل مناعي مبالغ فيه (Hypersensitive response) تجاه مواد دخلت الجسم أو لمسته. [Page: 23]" 
+        },
+        { 
+           question: "In Obstetric History, what does the term 'Parity' or asking about 'Number of times pregnancy was carried to term' refer to?", 
+           options: ["Total number of conceptions", "Number of abortions", "Viable births (Term pregnancies)", "Number of living children currently"], 
+           correct: 2, 
+           explanation: "في تاريخ الولادة، بنسأل عن عدد مرات الحمل اللي كملت للآخر (Carried to term). ده غير عدد مرات الحمل الكلي (Conception) أو الإجهاض. [Page: 30]" 
+        },
+        { 
+           question: "According to the lecture, what percentage of diagnoses are made based on History Taking alone, especially in neurological diseases?", 
+           options: ["20%", "50%", "Over 80%", "100%"], 
+           correct: 2, 
+           explanation: "التاريخ المرضي (History) هو أهم أداة، المحاضرة بتقول إن أكتر من 80% من التشخيصات بتيجي من الـ History بس، بالذات في الأمراض العصبية. [Page: 32]" 
+        },
+        { 
+           question: "While taking the 'Past History', which of the following is NOT included under this section?", 
+           options: ["History of similar condition", "History of operations/surgeries", "Detailed analysis of the current symptom", "History of blood transfusion"], 
+           correct: 2, 
+           explanation: "تحليل العرض الحالي (Current symptom analysis) ده مكانه في الـ Present History مش الـ Past. الـ Past history بيشمل العمليات، نقل الدم، أو أمراض سابقة. [Page: 19]" 
+        },
+        { 
+           question: "A 60-year-old female presents with joint pain. In Personal History, 'Age' is a significant factor because:", 
+           options: ["It determines the cost of consultation", "Diseases like Malignancies and Ischemic Heart Disease are more common in old age", "It is only relevant for pediatric cases", "It helps in writing the prescription"], 
+           correct: 1, 
+           explanation: "السن (Age) بيوجه تفكيرنا. أمراض زي الأورام (Malignancies) وقصور الشريان التاجي (Ischemic Heart Disease) مشهورة في كبار السن (Old age)، عكس مثلاً الـ Rheumatic fever في الأطفال. [Page: 6]" 
+        },
+        { 
+           question: "The 'Social History' should be elicited tactfully. Which approach is recommended for asking about social life?", 
+           options: ["Direct interrogation about salary", "Asking about feelings and home surroundings rather than direct questions", "Asking to see bank statements", "Skipping it as it is irrelevant"], 
+           correct: 1, 
+           explanation: "الحياة الاجتماعية (Social Life) حساسة، فبنسأل عنها بطريقة غير مباشرة عن طريق المشاعر (Feelings) وظروف البيت، مش أسئلة مباشرة تحرج العيان. [Page: 26]" 
+        },
+        { 
+           question: "In a female patient's Menstrual History, which of the following is a standard question to ask?", 
+           options: ["Number of siblings", "Age of menarche and regularity of cycles", "Husband's blood group", "Dietary habits during menstruation"], 
+           correct: 1, 
+           explanation: "في تاريخ الدورة الشهرية (Menstrual History)، أساسي نسأل عن سن البلوغ (Menarche)، انتظام الدورة (Regularity)، ومدة الدورة وكمية الدم. [Page: 28]" 
+        },
+        { 
+           question: "Common allergens mentioned in the lecture include all of the following EXCEPT:", 
+           options: ["Dust and Mites", "Pollen", "Clean water", "Drugs and certain foods"], 
+           correct: 2, 
+           explanation: "المياه النضيفة مش allergen. لكن الـ Dust (التراب)، الـ Mites (العثة)، حبوب اللقاح (Pollen)، وبعض الأكل والأدوية هي أشهر مسببات الحساسية. [Page: 24]" 
+        },
+        { 
+           question: "The 'Clinical Method' is defined as:", 
+           options: ["Data obtained only by experimentation", "A properly organized approach to the patient and their disease based on observation", "Pathological analysis of tissues", "Radiological investigation only"], 
+           correct: 1, 
+           explanation: "الطريقة السريرية (Clinical Method) هي النهج المنظم (Organized approach) للتعامل مع المريض ومرضه، وقائمة على الملاحظة (Observation) مش بس التحاليل. [Page: 33]" 
+        },
+        { 
+           question: "Why is 'Marital Status' relevant in personal history taking?", 
+           options: ["It is a legal requirement only", "Infertility and endocrine inheritance are influenced by the couple's genotype", "To check if the patient needs a companion", "To determine insurance coverage"], 
+           correct: 1, 
+           explanation: "الحالة الاجتماعية مهمة عشان مشاكل العقم (Infertility) والأمراض الوراثية والغدد الصماء (Endocrine) اللي بتتأثر بالجينات للزوجين. [Page: 7]" 
+        },
+        { 
+           question: "What is the recommended sequence for the 'Conclusion' of history taking?", 
+           options: ["Physical Exam -> Diagnosis -> Treatment", "Provisional Diagnosis -> Physical Exam -> Investigations", "Investigations -> History -> Treatment", "Treatment -> Diagnosis -> History"], 
+           correct: 1, 
+           explanation: "بعد الـ History، بنوصل لتشخيص مبدئي (Provisional Diagnosis)، وده بيوجهنا نركز على إيه في الفحص (Physical Exam)، وبعدين نطلب تحاليل (Investigations). [Page: 34]" 
+        },
+        { 
+           question: "If a patient mentions they have 'difficulty breathing since this morning', where should this be recorded?", 
+           options: ["Family History", "Presenting Complaint (Chronological Order)", "Past History", "Social History"], 
+           correct: 1, 
+           explanation: "دي الشكوى الحالية (Presenting Complaint). لازم تتكتب زي ما العيان قالها وبالترتيب الزمني (Chronological order) والمدة (Since this morning). [Page: 13]" 
+        },
+        { 
+           question: "When asking about 'Hospitalizations' in Past History, what should be noted?", 
+           options: ["Only the name of the hospital", "Date, reason, and duration for the hospitalization", "Only surgical admissions", "Cost of the hospital stay"], 
+           correct: 1, 
+           explanation: "لما تسأل عن حجز المستشفى في الماضي، لازم تسجل التاريخ (Date)، السبب (Reason)، وقعد قد إيه (Duration). وبيشمل كل الأنواع (طبي، جراحي، نفسي). [Page: 20]" 
+        },
+        { 
+           question: "In the context of smoking risks, which of the following is listed as a potential consequence affecting the aorta?", 
+           options: ["Aortic Stenosis", "Aortic Rupture", "Coarctation of the Aorta", "Aortic Regurgitation"], 
+           correct: 1, 
+           explanation: "التدخين بيأثر على كل حتة في الجسم، ومن ضمن المخاطر اللي اتذكرت في المحاضرة هي تمزق الأورطي (Aortic rupture). [Page: 9]" 
+        },
+        { 
+           question: "What is the role of a 'Genogram' or 'Family Tree' in history taking?", 
+           options: ["To decorate the patient file", "To organize complex information about family illnesses", "To list the patient's friends", "To calculate the patient's age"], 
+           correct: 1, 
+           explanation: "شجرة العيلة (Family Tree/Genogram) بنستخدمها في الحالات المعقدة عشان ننظم المعلومات (Organize info) عن الأمراض الوراثية في العيلة بشكل مرئي. [Page: 22]" 
+        },
+        { 
+           question: "For a student or recent graduate, what is the advice regarding asking highly personal or sensitive questions?", 
+           options: ["Ask them immediately to show confidence", "Avoid them; it is not appropriate unless you have clinical responsibility", "Ask them loudly", "Write them down and ask the nurse to ask"], 
+           correct: 1, 
+           explanation: "كنصيحة للطلبة: مش من حقك تسأل أسئلة شخصية حساسة جداً (Sensitive questions) إلا لو أنت الدكتور المسؤول عن الحالة (Clinical responsibility). غير كده، اتعلم بالملاحظة (Sit-in). [Page: 35]" 
+        },
+        { 
+           question: "Which of the following represents a 'Closed Question' style often used after the patient has told their story?", 
+           options: ["Tell me more about your pain.", "How did it start?", "Are you diabetic?", "Describe the feeling."], 
+           correct: 2, 
+           explanation: "الأسئلة المقفولة (Closed questions) هي اللي إجابتها نعم أو لا. زي 'هل عندك سكر؟' (Are you diabetic?). دي بنستخدمها بعد ما العيان يحكي القصة عشان نحدد تفاصيل. [Page: 16]" 
+        },
+        { 
+           question: "During Obstetric history, asking about 'Oedema legs, Hypertension, or Seizures' helps identify history of:", 
+           options: ["Gestational Diabetes", "Pre-eclampsia/Eclampsia", "Post-partum hemorrhage", "Multiple pregnancy"], 
+           correct: 1, 
+           explanation: "لما نسأل عن ورم في الرجلين (Oedema) وضغط عالي (HTN) وتشنجات وقت الحمل، إحنا بندور على تسمم الحمل (Pre-eclampsia/Eclampsia). [Page: 30]" 
+        },
+        { 
+           question: "Which component includes inquiries about 'Personal interest, Habits, and Domestic relationship'?", 
+           options: ["Systemic Review", "Past History", "Socio-Economic History", "Family History"], 
+           correct: 2, 
+           explanation: "الاهتمامات الشخصية، العادات، والعلاقات المنزلية (Domestic relationship) دي كلها تقع تحت بند الحالة الاجتماعية والاقتصادية (Socio-Economic History). [Page: 26]" 
+        },
+        { 
+           question: "The 'Presenting Complaint' allows the doctor to:", 
+           options: ["Make a final diagnosis immediately", "Understand the main reason for the visit in the patient's own words", "Perform a physical exam", "Prescribe medication instantly"], 
+           correct: 1, 
+           explanation: "الشكوى الأساسية (Presenting Complaint) هي السبب الرئيسي اللي خلى العيان ييجي (Reason for visit)، ولازم نسمعها بكلمات المريض نفسه عشان نبدأ نفهم المشكلة. [Page: 13]" 
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45; 
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
